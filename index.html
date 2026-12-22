@@ -4,24 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Frohe Weihnachten, Mama!</title>
+<title>Frohe Weihnachten!</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
 :root{--bg:#FAF8F5;--card:#FFF;--green:#1E3A2F;--gold:#C5A059;--dark:#2C2C2C;--muted:#6E6E6E;--border:#E6E0D6}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--dark);font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;padding:2rem 1rem;display:flex;flex-direction:column;align-items:center;min-height:100vh}
-header{text-align:center;max-width:600px;margin:1rem 0 3rem}
+header{text-align:center;max-width:600px;margin:1rem 0 2.5rem}
 .sub{color:var(--gold);text-transform:uppercase;letter-spacing:2px;font-size:.85rem;font-weight:600;margin-bottom:.5rem}
-h1{font-family:'Playfair Display',serif;color:var(--green);font-size:2.5rem;margin-bottom:1rem}
+h1{font-family:'Playfair Display',serif;color:var(--green);font-size:2.4rem;margin-bottom:.75rem}
 header p{color:var(--muted);font-size:1.05rem}
-.list{display:grid;gap:1.5rem;width:100%;max-width:650px}
-.ticket{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem 2rem;display:flex;justify-content:space-between;align-items:center;position:relative;box-shadow:0 4px 20px rgba(0,0,0,.03);transition:.2s}
+.list{display:grid;gap:1.25rem;width:100%;max-width:650px}
+.ticket{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.4rem 1.8rem;display:flex;justify-content:space-between;align-items:center;position:relative;box-shadow:0 4px 20px rgba(0,0,0,.03);transition:.2s}
 .ticket:hover:not(.done){transform:translateY(-2px);box-shadow:0 8px 25px rgba(30,58,47,.08)}
 .ticket::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--green);border-radius:12px 0 0 12px}
 .ticket.done::before{background:var(--muted)}
 .info{padding-right:1.5rem}
 .num{font-size:.8rem;color:var(--gold);font-weight:600;letter-spacing:1px;text-transform:uppercase}
-.title{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--green);margin:.25rem 0}
+.title{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--green);margin:.2rem 0}
 .desc{font-size:.9rem;color:var(--muted)}
 .btn{background:var(--green);color:#fff;border:none;padding:.75rem 1.25rem;border-radius:8px;font-family:inherit;font-weight:500;font-size:.9rem;cursor:pointer;white-space:nowrap}
 .btn:hover{background:#294E40}
@@ -30,75 +32,72 @@ header p{color:var(--muted);font-size:1.05rem}
 .ticket.done .btn{background:transparent;color:var(--muted);border:1px solid #CCC;cursor:default}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;justify-content:center;align-items:center;padding:1rem;z-index:100;backdrop-filter:blur(2px)}
 .modal{background:var(--card);padding:2rem;border-radius:12px;max-width:400px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.15)}
-.modal h3{font-family:'Playfair Display',serif;color:var(--green);font-size:1.5rem;margin-bottom:.75rem}
+.modal h3{font-family:'Playfair Display',serif;color:var(--green);font-size:1.4rem;margin-bottom:.75rem}
 .modal p{color:var(--muted);font-size:.95rem;margin-bottom:1.5rem}
 .actions{display:flex;gap:.75rem;justify-content:center}
 .cancel{background:transparent;border:1px solid var(--border);color:var(--dark);padding:.65rem 1.2rem;border-radius:8px;cursor:pointer;font-family:inherit}
 .confirm{background:var(--green);border:none;color:#fff;padding:.65rem 1.2rem;border-radius:8px;cursor:pointer;font-family:inherit;font-weight:500}
-footer{margin-top:4rem;font-size:.85rem;color:var(--muted);text-align:center}
 @media(max-width:550px){.ticket{flex-direction:column;align-items:flex-start;gap:1rem}.btn{width:100%}}
 </style>
 </head>
 <body>
 <header>
 <div class="sub">Weihnachtsgeschenk</div>
-<h1>Frohe Weihnachten, Mama!</h1>
-<p>Lehne dich zurück und lass die Küche kalt. Hier sind 5 persönliche Koch-Gutscheine – ganz nach deinen Wünschen.</p>
+<h1>Frohe Weihnachten!</h1>
+<p>Hier sind 5 Gutscheine zum Kochen – einlösbar, wann immer ihr wollt.</p>
 </header>
 <main class="list" id="list"></main>
-<footer>Mit Liebe programmiert & gekocht ❤️</footer>
 <div class="overlay" id="modal">
 <div class="modal">
-<h3>Ticket einlösen?</h3>
+<h3>Gutschein einlösen?</h3>
 <p id="mtext"></p>
 <div class="actions">
 <button class="cancel" onclick="closeM()">Abbrechen</button>
-<button class="confirm" id="cbtn">Ja, einlösen!</button>
+<button class="confirm" id="cbtn">Einlösen</button>
 </div>
 </div>
 </div>
 <script>
-const TEL = ""; // Hier deine Nummer eintragen, z.B. "491701234567"
-const tickets = [
-{id:1, t:"Dein absolutes Lieblingsessen", d:"Du wünschst dir das Gericht, ich besorge alle Zutaten und koche."},
-{id:2, t:"3-Gänge-Überraschungsmenü", d:"Vorspeise, Hauptgang und Dessert – lass dich einfach überraschen."},
-{id:3, t:"Gemütlicher Pasta- & Weinabend", d:"Hausgemachte Pasta mit einer Soße deiner Wahl."},
-{id:4, t:"Sonntags-Wunschfrühstück", d:"Ausgeschlafen an den fertig gedeckten Tisch setzen."},
-{id:5, t:"Joker-Ticket", d:"Einlösbar für jedes beliebige Gericht – auch ganz spontan."}
-];
+const TEL = ""; // Optional: Deine Nummer eintragen, z.B. "491701234567"
+const count = 5;
 let sel = null;
-let done = JSON.parse(localStorage.getItem('mama_tickets')) || [];
+let done = JSON.parse(localStorage.getItem('eltern_kochtickets')) || [];
+
 function render(){
 const c = document.getElementById('list');
 c.innerHTML = '';
-tickets.forEach(x => {
-const isD = done.includes(x.id);
+for(let i = 1; i <= count; i++){
+const isD = done.includes(i);
 c.innerHTML += `<div class="ticket ${isD?'done':''}">
-<div class="info"><div class="num">Gutschein #0${x.id}</div><div class="title">${x.t}</div><div class="desc">${x.d}</div></div>
-<button class="btn" ${isD?'disabled':`onclick="openM(${x.id})"`}>${isD?'✓ Eingelöst':'Einlösen'}</button>
+<div class="info">
+<div class="num">Gutschein #0${i}</div>
+<div class="title">1x Kochen nach Wahl</div>
+<div class="desc">Ihr sucht das Gericht aus, ich übernehme Einkauf und Zubereitung.</div>
+</div>
+<button class="btn" ${isD?'disabled':`onclick="openM(${i})"`}>${isD?'✓ Eingelöst':'Einlösen'}</button>
 </div>`;
-});
 }
+}
+
 function openM(id){
 sel = id;
-const x = tickets.find(i => i.id === id);
-document.getElementById('mtext').innerText = `Möchtest du "${x.t}" jetzt einlösen? Es öffnet sich WhatsApp, um Bescheid zu geben.`;
+document.getElementById('mtext').innerText = `Möchtet ihr Gutschein #0${id} einlösen? Danach öffnet sich WhatsApp zum Bescheidgeben.`;
 document.getElementById('modal').style.display = 'flex';
 }
+
 function closeM(){ sel = null; document.getElementById('modal').style.display = 'none'; }
+
 document.getElementById('cbtn').onclick = () => {
 if(sel !== null){
-const x = tickets.find(i => i.id === sel);
-if(!done.includes(sel)){ done.push(sel); localStorage.setItem('mama_tickets', JSON.stringify(done)); }
+if(!done.includes(sel)){ done.push(sel); localStorage.setItem('eltern_kochtickets', JSON.stringify(done)); }
 render();
-const txt = encodeURIComponent(`Hallo! Ich möchte gerne mein Weihnachts-Kochticket #0${x.id} ("${x.t}") einlösen! 🍽️✨`);
-const url = TEL ? `https://wa.me{TEL}?text=${txt}` : `https://wa.me{txt}`;
+const txt = encodeURIComponent(`Hallo! Wir möchten gerne Koch-Gutschein #0${sel} einlösen.`);
+const url = TEL ? `https://whatsapp.com{TEL}&text=${txt}` : `https://whatsapp.com{txt}`;
 closeM();
-window.open(url, '_blank');
+window.location.href = url;
 }
 };
 render();
 </script>
 </body>
 </html>
-
