@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>Frohe Weihnachten!</title>
-<link rel="preconnect" href="https://googleapis.com">
-<link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
 :root{--bg:#FAF8F5;--card:#FFF;--green:#1E3A2F;--gold:#C5A059;--dark:#2C2C2C;--muted:#6E6E6E;--border:#E6E0D6}
@@ -92,7 +90,8 @@ if(sel !== null){
 if(!done.includes(sel)){ done.push(sel); localStorage.setItem('eltern_kochtickets', JSON.stringify(done)); }
 render();
 const txt = encodeURIComponent(`Hallo! Wir möchten gerne Koch-Gutschein #0${sel} einlösen.`);
-const url = TEL ? `https://whatsapp.com{TEL}&text=${txt}` : `https://whatsapp.com{txt}`;
+const base = "https://whatsapp.com";
+const url = TEL ? `${base}?phone=${TEL}&text=${txt}` : `${base}?text=${txt}`;
 closeM();
 window.location.href = url;
 }
