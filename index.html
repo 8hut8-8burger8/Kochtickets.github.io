@@ -1,322 +1,104 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Frohe Weihnachten, Mama!</title>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #FAF8F5;
-            --card-bg: #FFFFFF;
-            --primary-green: #1E3A2F;
-            --accent-gold: #C5A059;
-            --text-dark: #2C2C2C;
-            --text-muted: #6E6E6E;
-            --border-color: #E6E0D6;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-dark);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            line-height: 1.6;
-            padding: 2rem 1rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        header {
-            text-align: center;
-            max-width: 600px;
-            margin-bottom: 3rem;
-            margin-top: 1rem;
-        }
-
-        .subtitle {
-            color: var(--accent-gold);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        h1 {
-            font-family: 'Playfair Display', serif;
-            color: var(--primary-green);
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            font-weight: 600;
-        }
-
-        header p {
-            color: var(--text-muted);
-            font-size: 1.05rem;
-        }
-
-        .tickets-container {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1.5rem;
-            width: 100%;
-            max-width: 650px;
-        }
-
-        .ticket {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 1.5rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: relative;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            overflow: hidden;
-        }
-
-        .ticket:hover:not(.redeemed) {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(30, 58, 47, 0.08);
-        }
-
-        /* Dekorativer linker Rand */
-        .ticket::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 6px;
-            background-color: var(--primary-green);
-            transition: background-color 0.3s ease;
-        }
-
-        .ticket.redeemed::before {
-            background-color: var(--text-muted);
-        }
-
-        .ticket-info {
-            padding-right: 1.5rem;
-        }
-
-        .ticket-number {
-            font-size: 0.8rem;
-            color: var(--accent-gold);
-            font-weight: 600;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-
-        .ticket-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.35rem;
-            color: var(--primary-green);
-            margin: 0.25rem 0;
-        }
-
-        .ticket-desc {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        .btn-redeem {
-            background-color: var(--primary-green);
-            color: #FFFFFF;
-            border: none;
-            padding: 0.75rem 1.25rem;
-            border-radius: 8px;
-            font-family: inherit;
-            font-weight: 500;
-            font-size: 0.9rem;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: background-color 0.2s ease, transform 0.1s ease;
-        }
-
-        .btn-redeem:hover {
-            background-color: #294E40;
-        }
-
-        .btn-redeem:active {
-            transform: scale(0.97);
-        }
-
-        /* Zustand: Eingelöst */
-        .ticket.redeemed {
-            opacity: 0.65;
-            background-color: #F4F2EE;
-        }
-
-        .ticket.redeemed .ticket-title {
-            text-decoration: line-through;
-            color: var(--text-muted);
-        }
-
-        .ticket.redeemed .btn-redeem {
-            background-color: transparent;
-            color: var(--text-muted);
-            border: 1px solid #CCCCCC;
-            cursor: default;
-        }
-
-        /* Modal / Bestätigungsfenster */
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.4);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            padding: 1rem;
-            z-index: 100;
-            backdrop-filter: blur(2px);
-        }
-
-        .modal {
-            background: var(--card-bg);
-            padding: 2rem;
-            border-radius: 12px;
-            max-width: 400px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-        }
-
-        .modal h3 {
-            font-family: 'Playfair Display', serif;
-            color: var(--primary-green);
-            font-size: 1.5rem;
-            margin-bottom: 0.75rem;
-        }
-
-        .modal p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 0.75rem;
-            justify-content: center;
-        }
-
-        .btn-cancel {
-            background: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-dark);
-            padding: 0.65rem 1.2rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .btn-confirm {
-            background: var(--primary-green);
-            border: none;
-            color: white;
-            padding: 0.65rem 1.2rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: inherit;
-            font-weight: 500;
-        }
-
-        footer {
-            margin-top: 4rem;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            text-align: center;
-        }
-
-        @media (max-width: 550px) {
-            .ticket {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 1rem;
-            }
-            .btn-redeem {
-                width: 100%;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Frohe Weihnachten, Mama!</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+:root{--bg:#FAF8F5;--card:#FFF;--green:#1E3A2F;--gold:#C5A059;--dark:#2C2C2C;--muted:#6E6E6E;--border:#E6E0D6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--dark);font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;padding:2rem 1rem;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+header{text-align:center;max-width:600px;margin:1rem 0 3rem}
+.sub{color:var(--gold);text-transform:uppercase;letter-spacing:2px;font-size:.85rem;font-weight:600;margin-bottom:.5rem}
+h1{font-family:'Playfair Display',serif;color:var(--green);font-size:2.5rem;margin-bottom:1rem}
+header p{color:var(--muted);font-size:1.05rem}
+.list{display:grid;gap:1.5rem;width:100%;max-width:650px}
+.ticket{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem 2rem;display:flex;justify-content:space-between;align-items:center;position:relative;box-shadow:0 4px 20px rgba(0,0,0,.03);transition:.2s}
+.ticket:hover:not(.done){transform:translateY(-2px);box-shadow:0 8px 25px rgba(30,58,47,.08)}
+.ticket::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--green);border-radius:12px 0 0 12px}
+.ticket.done::before{background:var(--muted)}
+.info{padding-right:1.5rem}
+.num{font-size:.8rem;color:var(--gold);font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.title{font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--green);margin:.25rem 0}
+.desc{font-size:.9rem;color:var(--muted)}
+.btn{background:var(--green);color:#fff;border:none;padding:.75rem 1.25rem;border-radius:8px;font-family:inherit;font-weight:500;font-size:.9rem;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#294E40}
+.ticket.done{opacity:.65;background:#F4F2EE}
+.ticket.done .title{text-decoration:line-through;color:var(--muted)}
+.ticket.done .btn{background:transparent;color:var(--muted);border:1px solid #CCC;cursor:default}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;justify-content:center;align-items:center;padding:1rem;z-index:100;backdrop-filter:blur(2px)}
+.modal{background:var(--card);padding:2rem;border-radius:12px;max-width:400px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.modal h3{font-family:'Playfair Display',serif;color:var(--green);font-size:1.5rem;margin-bottom:.75rem}
+.modal p{color:var(--muted);font-size:.95rem;margin-bottom:1.5rem}
+.actions{display:flex;gap:.75rem;justify-content:center}
+.cancel{background:transparent;border:1px solid var(--border);color:var(--dark);padding:.65rem 1.2rem;border-radius:8px;cursor:pointer;font-family:inherit}
+.confirm{background:var(--green);border:none;color:#fff;padding:.65rem 1.2rem;border-radius:8px;cursor:pointer;font-family:inherit;font-weight:500}
+footer{margin-top:4rem;font-size:.85rem;color:var(--muted);text-align:center}
+@media(max-width:550px){.ticket{flex-direction:column;align-items:flex-start;gap:1rem}.btn{width:100%}}
+</style>
 </head>
 <body>
+<header>
+<div class="sub">Weihnachtsgeschenk</div>
+<h1>Frohe Weihnachten, Mama!</h1>
+<p>Lehne dich zurück und lass die Küche kalt. Hier sind 5 persönliche Koch-Gutscheine – ganz nach deinen Wünschen.</p>
+</header>
+<main class="list" id="list"></main>
+<footer>Mit Liebe programmiert & gekocht ❤️</footer>
+<div class="overlay" id="modal">
+<div class="modal">
+<h3>Ticket einlösen?</h3>
+<p id="mtext"></p>
+<div class="actions">
+<button class="cancel" onclick="closeM()">Abbrechen</button>
+<button class="confirm" id="cbtn">Ja, einlösen!</button>
+</div>
+</div>
+</div>
+<script>
+const TEL = ""; // Hier deine Nummer eintragen, z.B. "491701234567"
+const tickets = [
+{id:1, t:"Dein absolutes Lieblingsessen", d:"Du wünschst dir das Gericht, ich besorge alle Zutaten und koche."},
+{id:2, t:"3-Gänge-Überraschungsmenü", d:"Vorspeise, Hauptgang und Dessert – lass dich einfach überraschen."},
+{id:3, t:"Gemütlicher Pasta- & Weinabend", d:"Hausgemachte Pasta mit einer Soße deiner Wahl."},
+{id:4, t:"Sonntags-Wunschfrühstück", d:"Ausgeschlafen an den fertig gedeckten Tisch setzen."},
+{id:5, t:"Joker-Ticket", d:"Einlösbar für jedes beliebige Gericht – auch ganz spontan."}
+];
+let sel = null;
+let done = JSON.parse(localStorage.getItem('mama_tickets')) || [];
+function render(){
+const c = document.getElementById('list');
+c.innerHTML = '';
+tickets.forEach(x => {
+const isD = done.includes(x.id);
+c.innerHTML += `<div class="ticket ${isD?'done':''}">
+<div class="info"><div class="num">Gutschein #0${x.id}</div><div class="title">${x.t}</div><div class="desc">${x.d}</div></div>
+<button class="btn" ${isD?'disabled':`onclick="openM(${x.id})"`}>${isD?'✓ Eingelöst':'Einlösen'}</button>
+</div>`;
+});
+}
+function openM(id){
+sel = id;
+const x = tickets.find(i => i.id === id);
+document.getElementById('mtext').innerText = `Möchtest du "${x.t}" jetzt einlösen? Es öffnet sich WhatsApp, um Bescheid zu geben.`;
+document.getElementById('modal').style.display = 'flex';
+}
+function closeM(){ sel = null; document.getElementById('modal').style.display = 'none'; }
+document.getElementById('cbtn').onclick = () => {
+if(sel !== null){
+const x = tickets.find(i => i.id === sel);
+if(!done.includes(sel)){ done.push(sel); localStorage.setItem('mama_tickets', JSON.stringify(done)); }
+render();
+const txt = encodeURIComponent(`Hallo! Ich möchte gerne mein Weihnachts-Kochticket #0${x.id} ("${x.t}") einlösen! 🍽️✨`);
+const url = TEL ? `https://wa.me{TEL}?text=${txt}` : `https://wa.me{txt}`;
+closeM();
+window.open(url, '_blank');
+}
+};
+render();
+</script>
+</body>
+</html>
 
-    <header>
-        <div class="subtitle">Weihnachtsgeschenk</div>
-        <h1>Frohe Weihnachten, Mama!</h1>
-        <p>Lehne dich zurück und lass die Küche kalt. Hier sind 5 persönliche Koch-Gutscheine – ganz nach deinen Wünschen.</p>
-    </header>
-
-    <main class="tickets-container" id="tickets-list">
-        <!-- Tickets werden per JavaScript geladen -->
-    </main>
-
-    <footer>
-        Mit Liebe programmiert & gekocht ❤️
-    </footer>
-
-    <!-- Bestätigungs-Dialog -->
-    <div class="modal-overlay" id="confirm-modal">
-        <div class="modal">
-            <h3>Ticket einlösen?</h3>
-            <p id="modal-text">Möchtest du dieses Koch-Ticket jetzt einlösen? Es öffnet sich anschließend WhatsApp, um Bescheid zu geben.</p>
-            <div class="modal-actions">
-                <button class="btn-cancel" onclick="closeModal()">Abbrechen</button>
-                <button class="btn-confirm" id="confirm-btn">Ja, einlösen!</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // HIER DEINE HANDYNUMMER EINTRAGEN (im internationalen Format ohne +, z.B. 491701234567)
-        // Wenn leer gelassen, öffnet sich WhatsApp zur Kontaktauswahl.
-        const MEINE_TELEFONNUMMER = ""; 
-
-        // HIER DEINE 5 TICKETS ANPASSEN
-        const ticketsData = [
-            { id: 1, title: "Dein absolutes Lieblingsessen", desc: "Du wünschst dir das Gericht, ich besorge alle Zutaten und koche." },
-            { id: 2, title: "3-Gänge-Überraschungsmenü", desc: "Vorspeise, Hauptgang und Dessert – lass dich einfach überraschen." },
-            { id: 3, title: "Gemütlicher Pasta- & Weinabend", desc: "Hausgemachte Pasta mit einer Soße deiner Wahl." },
-            { id: 4, title: "Sonntags-Wunschfrühstück", desc: "Ausgeschlafen an den fertig gedeckten Tisch setzen." },
-            { id: 5, title: "Joker-Ticket", desc: "Einlösbar für jedes beliebige Gericht – auch ganz spontan." }
-        ];
-
-        let selectedTicketId = null;
-
-        // Gespeicherte eingelöste Tickets aus dem Browser laden
-        let redeemedTickets = JSON.parse(localStorage.getItem('mama_kochtickets')) || [];
-
-        function renderTickets() {
-            const container = document.getElementById('tickets-list');
-            container.innerHTML = '';
-
-            ticketsData.forEach(ticket => {
-                const isRedeemed = redeemedTickets.includes(ticket.id);
-                
-                const ticketEl = document.createElement('div');
-                ticketEl.className = `ticket ${isRedeemed ? 'redeemed' : ''}`;
-                
-                ticketEl.innerHTML = `
-                    <div class="ticket-info">
-                        <div class="ticket-number">Gutschein #0${ticket.id}</div>
-                        <div class="ticket-title">${ticket.title}</div>
-                        <div class="ticket-desc">${ticket.desc}</div>
-                    </div>
-                    <button class="btn-redeem" ${isRedeemed ? 'disabled' : `onclick="openModal(${ticket.id})"`}>
-                        ${isRedeemed ? '✓ Eingelöst' : 'Einlösen'}
-                    </button>
-                `;
-                
